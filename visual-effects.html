@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Visual FX</title>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #000;
+      overflow: hidden;
+      font-family: 'Segoe UI', sans-serif;
+      color: #fff;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* ─── Canvas Layer ─── */
+    #particleCanvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+    }
+
+    /* ─── Aurora Background ─── */
+    .aurora {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+    .aurora::before, .aurora::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.35;
+      animation: auroraMove 12s ease-in-out infinite alternate;
+    }
+    .aurora::before {
+      width: 70vw; height: 70vw;
+      background: radial-gradient(circle, #7f00ff, #e100ff, transparent);
+      top: -20%; left: -15%;
+    }
+    .aurora::after {
+      width: 60vw; height: 60vw;
+      background: radial-gradient(circle, #00cfff, #00ff88, transparent);
+      bottom: -20%; right: -10%;
+      animation-delay: -6s;
+    }
+    @keyframes auroraMove {
+      0%   { transform: scale(1) translate(0, 0); }
+      50%  { transform: scale(1.15) translate(4vw, 3vh); }
+      100% { transform: scale(0.9) translate(-3vw, -4vh); }
+    }
+
+    /* ─── Grid Overlay ─── */
+    .grid {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(0,200,255,.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,200,255,.06) 1px, transparent 1px);
+      background-size: 60px 60px;
+      mask-image: radial-gradient(ellipse 80% 60% at 50% 50%, black 40%, transparent 100%);
+    }
+
+    /* ─── Center Stage ─── */
+    .stage {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2rem;
+    }
+
+    /* ─── Main Heading ─── */
+    .headline {
+      font-size: clamp(2.5rem, 8vw, 7rem);
+      font-weight: 900;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      text-align: center;
+      line-height: 1.1;
+      background: linear-gradient(135deg, #fff 0%, #a78bfa 30%, #38bdf8 60%, #34d399 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: drop-shadow(0 0 30px rgba(167,139,250,.6));
+      animation: shimmer 4s linear infinite;
+      background-size: 200% auto;
+    }
+    @keyframes shimmer {
+      0%   { background-position: 0% center; }
+      100% { background-position: 200% center; }
+    }
+
+    /* ─── Glitch Effect ─── */
+    .glitch {
+      position: relative;
+      display: inline-block;
+    }
+    .glitch::before, .glitch::after {
+      content: attr(data-text);
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #fff 0%, #a78bfa 30%, #38bdf8 60%, #34d399 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .glitch::before {
+      animation: glitch1 3.5s steps(2,end) infinite;
+      clip-path: polygon(0 20%, 100% 20%, 100% 40%, 0 40%);
+    }
+    .glitch::after {
+      animation: glitch2 4s steps(2,end) infinite;
+      clip-path: polygon(0 60%, 100% 60%, 100% 80%, 0 80%);
+    }
+    @keyframes glitch1 {
+      0%,100% { transform: translate(0); }
+      10%      { transform: translate(-4px, 2px); }
+      20%      { transform: translate(4px, -2px); }
+      30%      { transform: translate(0); }
+    }
+    @keyframes glitch2 {
+      0%,100% { transform: translate(0); }
+      15%      { transform: translate(3px, 1px); }
+      25%      { transform: translate(-3px, -1px); }
+      35%      { transform: translate(0); }
+    }
+
+    /* ─── Subtitle ─── */
+    .subtitle {
+      font-size: clamp(1rem, 2.5vw, 1.6rem);
+      letter-spacing: .25em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.55);
+      animation: fadeInUp .8s ease both 0.4s;
+    }
+
+    /* ─── Neon Rings ─── */
+    .rings {
+      position: relative;
+      width: clamp(180px, 30vw, 320px);
+      height: clamp(180px, 30vw, 320px);
+      animation: fadeInUp .8s ease both 0.2s;
+    }
+    .ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      animation: spin linear infinite;
+    }
+    .ring:nth-child(1) {
+      border-top-color: #a78bfa;
+      border-right-color: #a78bfa;
+      box-shadow: 0 0 15px #a78bfa, inset 0 0 15px rgba(167,139,250,.15);
+      animation-duration: 4s;
+    }
+    .ring:nth-child(2) {
+      inset: 16px;
+      border-bottom-color: #38bdf8;
+      border-left-color: #38bdf8;
+      box-shadow: 0 0 15px #38bdf8, inset 0 0 15px rgba(56,189,248,.15);
+      animation-duration: 6s;
+      animation-direction: reverse;
+    }
+    .ring:nth-child(3) {
+      inset: 32px;
+      border-top-color: #34d399;
+      border-right-color: #34d399;
+      box-shadow: 0 0 15px #34d399, inset 0 0 15px rgba(52,211,153,.15);
+      animation-duration: 8s;
+    }
+    .ring:nth-child(4) {
+      inset: 48px;
+      border-bottom-color: #f472b6;
+      border-left-color: #f472b6;
+      box-shadow: 0 0 15px #f472b6;
+      animation-duration: 5s;
+      animation-direction: reverse;
+    }
+    .ring-center {
+      position: absolute;
+      inset: 64px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(167,139,250,.3), rgba(56,189,248,.1), transparent);
+      animation: pulse 3s ease-in-out infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes pulse {
+      0%,100% { transform: scale(1); opacity: .7; }
+      50%      { transform: scale(1.1); opacity: 1; }
+    }
+
+    /* ─── Stats Row ─── */
+    .stats {
+      display: flex;
+      gap: clamp(1.5rem, 4vw, 4rem);
+      animation: fadeInUp .8s ease both 0.6s;
+    }
+    .stat {
+      text-align: center;
+      cursor: default;
+    }
+    .stat-value {
+      font-size: clamp(1.4rem, 3vw, 2.4rem);
+      font-weight: 700;
+      background: linear-gradient(135deg, #a78bfa, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      transition: filter .3s;
+    }
+    .stat:hover .stat-value {
+      filter: drop-shadow(0 0 12px #a78bfa);
+    }
+    .stat-label {
+      font-size: .7rem;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.4);
+      margin-top: .2rem;
+    }
+
+    /* ─── Neon Button ─── */
+    .btn-group {
+      display: flex;
+      gap: 1.2rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      animation: fadeInUp .8s ease both 0.8s;
+    }
+    .btn {
+      padding: .75rem 2.2rem;
+      border-radius: 50px;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      border: none;
+      position: relative;
+      overflow: hidden;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .btn::before {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      border-radius: inherit;
+      background: linear-gradient(135deg, #a78bfa, #38bdf8, #34d399, #f472b6);
+      z-index: -1;
+      animation: rotateBorder 3s linear infinite;
+    }
+    @keyframes rotateBorder {
+      to { filter: hue-rotate(360deg); }
+    }
+    .btn-inner {
+      position: relative;
+      z-index: 1;
+    }
+    .btn-primary {
+      background: rgba(10,10,20,.85);
+      color: #fff;
+      box-shadow: 0 0 20px rgba(167,139,250,.4);
+    }
+    .btn-primary:hover {
+      transform: translateY(-3px) scale(1.04);
+      box-shadow: 0 0 35px rgba(167,139,250,.7);
+    }
+    .btn-secondary {
+      background: linear-gradient(135deg, #a78bfa, #38bdf8);
+      color: #fff;
+    }
+    .btn-secondary:hover {
+      transform: translateY(-3px) scale(1.04);
+      box-shadow: 0 0 35px rgba(56,189,248,.7);
+    }
+
+    /* ─── Floating Orbs ─── */
+    .orbs {
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(1px);
+      opacity: 0;
+      animation: floatOrb linear infinite;
+    }
+    @keyframes floatOrb {
+      0%   { transform: translateY(110vh) scale(.4); opacity: 0; }
+      10%  { opacity: .7; }
+      90%  { opacity: .7; }
+      100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+    }
+
+    /* ─── Scan Line ─── */
+    .scanline {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 3px,
+        rgba(0,0,0,.03) 3px,
+        rgba(0,0,0,.03) 4px
+      );
+    }
+
+    /* ─── Corner Decorations ─── */
+    .corner {
+      position: fixed;
+      z-index: 15;
+      width: 60px;
+      height: 60px;
+      pointer-events: none;
+      opacity: .5;
+    }
+    .corner svg { width: 100%; height: 100%; }
+    .corner-tl { top: 1.5rem; left: 1.5rem; }
+    .corner-tr { top: 1.5rem; right: 1.5rem; transform: scaleX(-1); }
+    .corner-bl { bottom: 1.5rem; left: 1.5rem; transform: scaleY(-1); }
+    .corner-br { bottom: 1.5rem; right: 1.5rem; transform: scale(-1); }
+
+    /* ─── Typing Cursor ─── */
+    .typing-wrap {
+      font-size: clamp(.85rem, 1.8vw, 1.1rem);
+      color: #38bdf8;
+      letter-spacing: .12em;
+      font-family: 'Courier New', monospace;
+      min-height: 1.6em;
+      animation: fadeInUp .8s ease both 1s;
+    }
+    .cursor {
+      display: inline-block;
+      width: .55em;
+      height: 1.1em;
+      background: #38bdf8;
+      vertical-align: middle;
+      margin-left: 2px;
+      animation: blink .7s step-end infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── Mouse Glow ─── */
+    .mouse-glow {
+      position: fixed;
+      pointer-events: none;
+      z-index: 5;
+      width: 400px;
+      height: 400px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(167,139,250,.12) 0%, transparent 70%);
+      transform: translate(-50%, -50%);
+      transition: left .08s, top .08s;
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="particleCanvas"></canvas>
+<div class="aurora"></div>
+<div class="grid"></div>
+<div class="orbs" id="orbs"></div>
+<div class="scanline"></div>
+<div class="mouse-glow" id="mouseGlow"></div>
+
+<!-- Corner SVG decorations -->
+<div class="corner corner-tl">
+  <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M2 58 L2 2 L58 2" stroke="#38bdf8" stroke-width="2" fill="none"/>
+    <path d="M2 40 L2 2 L40 2" stroke="#a78bfa" stroke-width="1" fill="none" opacity=".5"/>
+    <circle cx="2" cy="2" r="3" fill="#38bdf8"/>
+  </svg>
+</div>
+<div class="corner corner-tr">
+  <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M2 58 L2 2 L58 2" stroke="#38bdf8" stroke-width="2" fill="none"/>
+    <circle cx="2" cy="2" r="3" fill="#38bdf8"/>
+  </svg>
+</div>
+<div class="corner corner-bl">
+  <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M2 58 L2 2 L58 2" stroke="#34d399" stroke-width="2" fill="none"/>
+    <circle cx="2" cy="2" r="3" fill="#34d399"/>
+  </svg>
+</div>
+<div class="corner corner-br">
+  <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M2 58 L2 2 L58 2" stroke="#34d399" stroke-width="2" fill="none"/>
+    <circle cx="2" cy="2" r="3" fill="#34d399"/>
+  </svg>
+</div>
+
+<div class="stage">
+  <div class="rings">
+    <div class="ring"></div>
+    <div class="ring"></div>
+    <div class="ring"></div>
+    <div class="ring"></div>
+    <div class="ring-center"></div>
+  </div>
+
+  <h1 class="headline">
+    <span class="glitch" data-text="VISUAL FX">VISUAL FX</span>
+  </h1>
+
+  <p class="subtitle">Next-Gen Web Experience</p>
+
+  <div class="typing-wrap">
+    <span id="typingText"></span><span class="cursor"></span>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-value" id="cnt1">0</div>
+      <div class="stat-label">Particles</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value" id="cnt2">0</div>
+      <div class="stat-label">FPS</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value" id="cnt3">0</div>
+      <div class="stat-label">Effects</div>
+    </div>
+  </div>
+
+  <div class="btn-group">
+    <button class="btn btn-primary" onclick="burst()">
+      <span class="btn-inner">Particle Burst</span>
+    </button>
+    <button class="btn btn-secondary" onclick="colorShift()">
+      <span class="btn-inner">Color Shift</span>
+    </button>
+  </div>
+</div>
+
+<script>
+  /* ── Particle Canvas ── */
+  const canvas = document.getElementById('particleCanvas');
+  const ctx    = canvas.getContext('2d');
+  let W, H, particles = [], mouse = { x: -999, y: -999 };
+  let colorHue = 0, fpsCount = 0, lastFPS = performance.now(), fps = 60;
+
+  const PARTICLE_COUNT = 120;
+
+  function resize() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  class Particle {
+    constructor(x, y, burst) {
+      this.x  = x ?? Math.random() * W;
+      this.y  = y ?? Math.random() * H;
+      this.vx = (Math.random() - .5) * (burst ? 8 : 1.2);
+      this.vy = (Math.random() - .5) * (burst ? 8 : 1.2);
+      this.r  = Math.random() * 2.5 + 1;
+      this.hue = (colorHue + Math.random() * 80) % 360;
+      this.alpha = Math.random() * .6 + .4;
+      this.life  = burst ? 1 : Math.random();
+      this.decay = burst ? .015 + Math.random() * .02 : .002 + Math.random() * .003;
+      this.burst = burst ?? false;
+    }
+    update() {
+      const dx = mouse.x - this.x, dy = mouse.y - this.y;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist < 120) {
+        const force = (120 - dist) / 120 * .08;
+        this.vx -= (dx / dist) * force;
+        this.vy -= (dy / dist) * force;
+      }
+      this.vx *= .97;
+      this.vy *= .97;
+      this.x  += this.vx;
+      this.y  += this.vy;
+      this.life -= this.decay;
+      if (!this.burst) {
+        if (this.x < 0) this.x = W;
+        if (this.x > W) this.x = 0;
+        if (this.y < 0) this.y = H;
+        if (this.y > H) this.y = 0;
+      }
+    }
+    draw() {
+      ctx.save();
+      ctx.globalAlpha = this.life * this.alpha;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+      ctx.fillStyle = `hsl(${this.hue}, 90%, 70%)`;
+      ctx.shadowBlur = 12;
+      ctx.shadowColor = `hsl(${this.hue}, 90%, 70%)`;
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function init() {
+    particles = [];
+    for (let i = 0; i < PARTICLE_COUNT; i++) particles.push(new Particle());
+  }
+  init();
+
+  function drawConnections() {
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const p1 = particles[i], p2 = particles[j];
+        const dx = p1.x - p2.x, dy = p1.y - p2.y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < 100) {
+          ctx.save();
+          ctx.globalAlpha = (1 - dist / 100) * .18;
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.strokeStyle = `hsl(${(p1.hue + p2.hue) / 2}, 80%, 70%)`;
+          ctx.lineWidth = .8;
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+    }
+  }
+
+  let frameCount = 0;
+  function animate(ts) {
+    ctx.clearRect(0, 0, W, H);
+    colorHue = (colorHue + .2) % 360;
+
+    particles = particles.filter(p => p.life > 0);
+    while (particles.length < PARTICLE_COUNT) particles.push(new Particle());
+
+    drawConnections();
+    particles.forEach(p => { p.update(); p.draw(); });
+
+    /* FPS */
+    frameCount++;
+    if (ts - lastFPS >= 500) {
+      fps = Math.round(frameCount / ((ts - lastFPS) / 1000));
+      lastFPS = ts;
+      frameCount = 0;
+      document.getElementById('cnt2').textContent = fps;
+    }
+
+    requestAnimationFrame(animate);
+  }
+  requestAnimationFrame(animate);
+
+  /* Update particle counter */
+  setInterval(() => {
+    document.getElementById('cnt1').textContent = particles.filter(p => !p.burst).length;
+  }, 400);
+
+  /* ── Mouse Tracking ── */
+  const glow = document.getElementById('mouseGlow');
+  window.addEventListener('mousemove', e => {
+    mouse.x = e.clientX;
+    mouse.y = e.clientY;
+    glow.style.left = e.clientX + 'px';
+    glow.style.top  = e.clientY + 'px';
+  });
+
+  /* ── Burst Button ── */
+  let effectCount = 0;
+  function burst() {
+    const cx = W / 2, cy = H / 2;
+    for (let i = 0; i < 80; i++) particles.push(new Particle(cx, cy, true));
+    effectCount++;
+    document.getElementById('cnt3').textContent = effectCount;
+  }
+
+  /* ── Color Shift ── */
+  function colorShift() {
+    colorHue = (colorHue + 120) % 360;
+    particles.forEach(p => { p.hue = (colorHue + Math.random() * 80) % 360; });
+    effectCount++;
+    document.getElementById('cnt3').textContent = effectCount;
+  }
+
+  /* ── Floating Orbs ── */
+  const orbContainer = document.getElementById('orbs');
+  const orbColors = ['#a78bfa', '#38bdf8', '#34d399', '#f472b6', '#fb923c'];
+  function spawnOrb() {
+    const orb = document.createElement('div');
+    orb.className = 'orb';
+    const size = Math.random() * 18 + 6;
+    const color = orbColors[Math.floor(Math.random() * orbColors.length)];
+    const dur = Math.random() * 8 + 7;
+    orb.style.cssText = `
+      width:${size}px; height:${size}px;
+      background:${color};
+      left:${Math.random() * 100}%;
+      box-shadow: 0 0 ${size * 2}px ${color};
+      animation-duration:${dur}s;
+      animation-delay:${Math.random() * -dur}s;
+    `;
+    orbContainer.appendChild(orb);
+    setTimeout(() => orb.remove(), (dur + 1) * 1000);
+  }
+  setInterval(spawnOrb, 600);
+  for (let i = 0; i < 12; i++) spawnOrb();
+
+  /* ── Typing Effect ── */
+  const lines = [
+    'Initializing visual engine...',
+    'Loading particle system...',
+    'Aurora effects: ACTIVE',
+    'Neural mesh connected.',
+    'Welcome to the future.',
+  ];
+  let lineIdx = 0, charIdx = 0, deleting = false, wait = 0;
+  const typingEl = document.getElementById('typingText');
+  function type() {
+    if (wait > 0) { wait--; setTimeout(type, 40); return; }
+    const cur = lines[lineIdx];
+    if (!deleting) {
+      typingEl.textContent = cur.slice(0, ++charIdx);
+      if (charIdx === cur.length) { deleting = true; wait = 50; }
+    } else {
+      typingEl.textContent = cur.slice(0, --charIdx);
+      if (charIdx === 0) { deleting = false; lineIdx = (lineIdx + 1) % lines.length; wait = 8; }
+    }
+    setTimeout(type, deleting ? 28 : 60);
+  }
+  setTimeout(type, 1200);
+
+  /* ── Click Ripple ── */
+  window.addEventListener('click', e => {
+    const ripple = document.createElement('div');
+    ripple.style.cssText = `
+      position:fixed; z-index:50; pointer-events:none;
+      left:${e.clientX}px; top:${e.clientY}px;
+      width:0; height:0;
+      border-radius:50%;
+      border:2px solid rgba(167,139,250,.8);
+      transform:translate(-50%,-50%);
+      animation:rippleAnim .8s ease forwards;
+    `;
+    document.body.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 800);
+
+    for (let i = 0; i < 18; i++) particles.push(new Particle(e.clientX, e.clientY, true));
+  });
+
+  /* Inject ripple keyframe */
+  const style = document.createElement('style');
+  style.textContent = `
+    @keyframes rippleAnim {
+      to { width:160px; height:160px; opacity:0; border-color:rgba(56,189,248,0); }
+    }
+  `;
+  document.head.appendChild(style);
+</script>
+</body>
+</html>
