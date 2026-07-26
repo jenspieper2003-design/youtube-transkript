@@ -1,0 +1,12 @@
+# kamera3d läuft ohne diese Pakete (Backend "demo" nutzt nur die Standardbibliothek).
+# Für echte KI-Rekonstruktion je nach Backend installieren:
+
+# --- Backend "depth-anything": monokulare Tiefenschätzung, CPU-tauglich ---
+torch>=2.2
+transformers>=4.44
+pillow>=10.0
+
+# --- Backend "lingbot": LingBot-Map, braucht CUDA-GPU ---
+# git clone https://github.com/Robbyant/lingbot-map && cd lingbot-map && pip install -e .
+# huggingface-cli download robbyant/lingbot-map --local-dir ./ckpt
+# (Details siehe kamera3d/README.md)

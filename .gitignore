@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.venv/
+ckpt/
+*.ply
+*.obj

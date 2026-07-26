@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>kamera3d – Live-3D-Modell aus der Kamera</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧊</text></svg>">
+  <!-- three.js liegt lokal bei: die App läuft komplett offline, das Kamerabild
+       verlässt den Rechner nicht. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "/static/vendor/three.module.min.js",
+      "three/addons/controls/OrbitControls.js": "/static/vendor/OrbitControls.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="viewer"></div>
+
+  <header id="topbar">
+    <h1>kamera3d</h1>
+    <span id="backend-name" class="pill">lädt …</span>
+    <span id="hint" class="hint"></span>
+  </header>
+
+  <aside id="panel">
+    <section class="card">
+      <div class="preview">
+        <video id="video" playsinline muted autoplay></video>
+        <span id="rec" class="rec" hidden>REC</span>
+      </div>
+      <label class="row">
+        <span>Kamera</span>
+        <select id="device"></select>
+      </label>
+      <div class="buttons">
+        <button id="start" class="primary">Kamera starten</button>
+        <button id="capture" disabled>Aufnahme starten</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Ansicht</h2>
+      <label class="row">
+        <span>Anzeige</span>
+        <select id="view-mode">
+          <option value="both">Live + Modell</option>
+          <option value="map">nur Modell</option>
+          <option value="live">nur Live-Wolke</option>
+        </select>
+      </label>
+      <label class="row">
+        <span>Punktgröße</span>
+        <input id="point-size" type="range" min="0.005" max="0.08" step="0.005" value="0.02">
+      </label>
+      <label class="row">
+        <span>Tiefenskala</span>
+        <input id="scale" type="range" min="0.3" max="3" step="0.1" value="1">
+      </label>
+      <label class="row">
+        <span>Ziel-FPS</span>
+        <input id="fps" type="range" min="1" max="20" step="1" value="8">
+      </label>
+      <label class="row checkbox">
+        <input id="follow" type="checkbox">
+        <span>Kamera folgen (bei Pose-Tracking)</span>
+      </label>
+    </section>
+
+    <section class="card">
+      <h2>Modell</h2>
+      <dl class="stats">
+        <div><dt>Punkte</dt><dd id="stat-points">0</dd></div>
+        <div><dt>Frames</dt><dd id="stat-frames">0</dd></div>
+        <div><dt>Inferenz</dt><dd id="stat-ms">– ms</dd></div>
+        <div><dt>Rate</dt><dd id="stat-fps">– fps</dd></div>
+      </dl>
+      <div class="buttons">
+        <button id="reset">Zurücksetzen</button>
+        <a id="export-ply" class="button" href="/api/export.ply" download>PLY</a>
+        <a id="export-obj" class="button" href="/api/export.obj" download>OBJ</a>
+      </div>
+    </section>
+
+    <p id="error" class="error" hidden></p>
+  </aside>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>
